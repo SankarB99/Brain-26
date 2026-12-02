@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Brain Reasoning Master</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(145deg,#101a45,#39266f);color:#fff;min-height:100vh}
+header{text-align:center;padding:22px 12px 10px}h1{font-size:27px;margin:4px}header p{color:#d6d4ff;margin:6px}
+.wrap{max-width:520px;margin:auto;padding:12px}.stats{display:flex;gap:9px}.pill{flex:1;text-align:center;background:#ffffff18;border:1px solid #ffffff2c;padding:11px;border-radius:14px;font-weight:bold}
+.card{background:#fff;color:#20234b;border-radius:22px;padding:20px;margin-top:14px;box-shadow:0 12px 30px #0004}
+.tag{color:#6c55cf;font-weight:bold;font-size:13px}.question{font-size:23px;font-weight:800;line-height:1.3;margin:18px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer,button{border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:bold;cursor:pointer}
+.answer{background:#f0efff;color:#27234f;border:2px solid transparent}.answer:active{transform:scale(.98)}.answer.correct{background:#d8ffe8;border-color:#17a45b}.answer.wrong{background:#ffe0e0;border-color:#e44}
+button.primary{background:#654ce0;color:white;width:100%;margin-top:14px}.buttonrow{display:flex;gap:9px}.buttonrow button{flex:1}.muted{color:#777;text-align:center;font-size:13px;margin-top:12px}
+.hidden{display:none}.levelgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}.levelgrid button{background:#ece9ff;color:#3c2d85}.levelgrid button.active{background:#654ce0;color:white}
+#feedback{font-weight:bold;margin-top:12px;min-height:22px}.coin{color:#ffb000}
+</style></head><body>
+<header><div style="font-size:35px">🧠</div><h1>Brain Reasoning Master</h1><p>Think • Solve • Level Up</p></header>
+<div class="wrap">
+<div class="stats"><div class="pill">⭐ Score<br><span id="score">0</span></div><div class="pill">🪙 Coins<br><span id="coins">0</span></div><div class="pill">🏆 Level<br><span id="level">1</span></div></div>
+<div class="levelgrid"><button class="active" onclick="setMode('easy',this)">Easy</button><button onclick="setMode('medium',this)">Medium</button><button onclick="setMode('hard',this)">Hard</button></div>
+<section class="card" id="game"><div class="tag" id="modeLabel">EASY CHALLENGE</div><div class="question" id="question">Loading puzzle…</div><div class="answers" id="answers"></div><div id="feedback"></div><button class="primary" onclick="nextQuestion()">Next Question →</button></section>
+<section class="card"><b>🎁 Need a hint?</b><p style="color:#666">Watch a short video ad to earn 10 bonus coins.</p><button class="primary" onclick="watchReward()">Watch Ad & Earn 10 Coins</button><div class="muted" id="adstatus">Optional reward ad</div></section>
+<p class="muted">Ads are shown at natural game breaks. Keep playing and challenge your mind!</p>
+</div>
+<script>
+const bank={
+easy:[
+["2, 4, 6, 8, ?",["9","10","12","14"],1,"Each number increases by 2."],
+["Which is different?",["Apple","Mango","Carrot","Banana"],2,"Carrot is a vegetable."],
+["5 + 3 × 2 = ?",["16","11","13","10"],1,"Multiply before adding."],
+["A week has how many days?",["5","6","7","8"],2,"A week has seven days."]
+],
+medium:[
+["3, 6, 12, 24, ?",["36","42","48","50"],2,"The numbers are doubled."],
+["If CAT = 3120, then DOG = ?",["4157","4715","4156","4617"],0,"Use alphabet positions: D=4, O=15, G=7."],
+["Find the odd one out.",["16","25","36","48"],3,"The others are perfect squares."],
+["A is taller than B. B taller than C. Who is shortest?",["A","B","C","Cannot say"],2,"C is shorter than both."]
+],
+hard:[
+["1, 4, 9, 16, 25, ?",["30","35","36","49"],2,"These are square numbers."],
+["If 2=6, 3=12, 4=20, then 5=?",["25","30","35","40"],1,"n × (n+1)."],
+["A clock shows 3:15. Angle between hands?",["0°","7.5°","15°","30°"],1,"Minute hand at 90°, hour hand at 97.5°."],
+["Some books are pens. All pens are blue. Which follows?",["All books blue","Some books blue","No books blue","None"],1,"The books that are pens are blue."]
+]};
+let mode='easy',idx=0,score=0,coins=0,level=1,answered=false;
+function setMode(m,el){mode=m;idx=0;document.querySelectorAll('.levelgrid button').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('modeLabel').textContent=m.toUpperCase()+' CHALLENGE';render()}
+function render(){answered=false;let q=bank[mode][idx%bank[mode].length];document.getElementById('question').textContent=q[0];document.getElementById('feedback').textContent='';let a=document.getElementById('answers');a.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(i,b);a.appendChild(b)})}
+function choose(i,btn){if(answered)return;answered=true;let q=bank[mode][idx%bank[mode].length];let all=[...document.querySelectorAll('.answer')];all[q[2]].classList.add('correct');if(i===q[2]){score+=10;coins+=2;document.getElementById('feedback').textContent='✅ Correct! '+q[3]}else{btn.classList.add('wrong');document.getElementById('feedback').textContent='❌ Not quite. '+q[3]}document.getElementById('score').textContent=score;document.getElementById('coins').textContent=coins}
+function nextQuestion(){if(answered){idx++;level++;document.getElementById('level').textContent=level;if(window.GameAds)GameAds.levelCompleted()}render()}
+function watchReward(){document.getElementById('adstatus').textContent='Loading reward ad…';if(window.GameAds)GameAds.showRewarded();else document.getElementById('adstatus').textContent='Reward ads work in the Android app build.'}
+window.onRewardEarned=()=>{coins+=10;document.getElementById('coins').textContent=coins;document.getElementById('adstatus').textContent='🎉 10 bonus coins added!'};
+window.onRewardUnavailable=()=>{document.getElementById('adstatus').textContent='Ad not ready. Please try again in a moment.'};
+render();
+</script></body></html>
